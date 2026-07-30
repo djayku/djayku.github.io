@@ -25,6 +25,8 @@
       --glossy: #a855f7;
       --prism: rainbow;
       --unknown: #6b7280;
+      --have: #22c55e;
+      --want: #f59e0b;
     }
 
     body {
@@ -92,6 +94,9 @@
       color: var(--text);
     }
 
+    .stat-value.stat-have { color: var(--have); }
+    .stat-value.stat-want { color: var(--want); }
+
     .stat-label {
       font-size: 0.7rem;
       color: var(--muted);
@@ -115,6 +120,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       padding-bottom: 2px;
+      flex-wrap: wrap;
     }
 
     .filter-tabs::-webkit-scrollbar { display: none; }
@@ -142,6 +148,34 @@
       color: var(--text);
       border-color: var(--red);
       box-shadow: 0 0 0 1px var(--red);
+    }
+
+    .filter-tab.active-have {
+      border-color: var(--have);
+      box-shadow: 0 0 0 1px var(--have);
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--have);
+    }
+
+    .filter-tab.active-want {
+      border-color: var(--want);
+      box-shadow: 0 0 0 1px var(--want);
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--want);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 4px;
     }
 
     .search-wrap {
@@ -211,7 +245,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       position: relative;
     }
 
@@ -232,10 +266,7 @@
       box-shadow: 0 8px 30px rgba(34, 197, 94, 0.25), 0 0 0 1px rgba(34,197,94,0.3);
     }
 
-    .card[data-series="Masaki Promo"]:hover {
-      box-shadow: 0 8px 30px rgba(245, 158, 11, 0.25), 0 0 0 1px rgba(245,158,11,0.3);
-    }
-
+    .card[data-series="Masaki Promo"]:hover,
     .card[data-series="Masaki"]:hover {
       box-shadow: 0 8px 30px rgba(245, 158, 11, 0.25), 0 0 0 1px rgba(245,158,11,0.3);
     }
@@ -252,39 +283,25 @@
       box-shadow: 0 8px 30px rgba(107, 114, 128, 0.25), 0 0 0 1px rgba(107,114,128,0.3);
     }
 
-    .card[data-series="Promo"]:hover {
-      box-shadow: 0 8px 30px rgba(245, 158, 11, 0.25), 0 0 0 1px rgba(245,158,11,0.3);
+    /* Have state — green left border accent */
+    .card.card-have {
+      border-left: 3px solid var(--have);
     }
 
-    .card-img-wrap {
+    /* Card image area as SVG */
+    .card-svg-wrap {
       width: 100%;
-      height: 200px;
+      height: 220px;
       border-radius: 8px;
       overflow: hidden;
-      background: #12121f;
       flex-shrink: 0;
-    }
-
-    .card-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
       display: block;
-      transition: opacity 0.3s;
     }
 
-    .card-img.error { display: none; }
-
-    .card-img-placeholder {
+    .card-svg-wrap svg {
       width: 100%;
       height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.5rem;
-      font-weight: 700;
-      color: #44447a;
-      background: linear-gradient(135deg, #1a1a2e 0%, #252545 100%);
+      display: block;
     }
 
     .card-badge {
@@ -322,6 +339,13 @@
       100% { background-position: 0% 50%; }
     }
 
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
     .card-num {
       font-size: 0.7rem;
       color: var(--muted);
@@ -334,6 +358,39 @@
       font-weight: 600;
       color: var(--text);
       line-height: 1.3;
+    }
+
+    /* Have/Want toggle button */
+    .hw-btn {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      letter-spacing: 0.03em;
+    }
+
+    .hw-btn-have {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--have);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .hw-btn-have:hover {
+      background: rgba(34, 197, 94, 0.25);
+    }
+
+    .hw-btn-want {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--want);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .hw-btn-want:hover {
+      background: rgba(245, 158, 11, 0.25);
     }
 
     .card-prices {
@@ -452,8 +509,12 @@
       <span class="stat-label">Total Cards</span>
     </div>
     <div class="stat-item">
-      <span class="stat-value" id="stat-series">—</span>
-      <span class="stat-label">Unique Cards</span>
+      <span class="stat-value" id="stat-have">—</span>
+      <span class="stat-label">Have</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-want">—</span>
+      <span class="stat-label">Want</span>
     </div>
     <div class="stat-item">
       <span class="stat-value" id="stat-range">—</span>
@@ -467,12 +528,19 @@
 
   <!-- CONTROLS -->
   <div class="controls">
+    <!-- Series filter tabs -->
     <div class="filter-tabs" id="filter-tabs">
       <button class="filter-tab active" data-filter="all">All</button>
       <button class="filter-tab" data-filter="Series 1">Series 1</button>
       <button class="filter-tab" data-filter="Series 2">Series 2</button>
       <button class="filter-tab" data-filter="Series III">Series 3</button>
       <button class="filter-tab" data-filter="Promo">Promos &amp; Special</button>
+    </div>
+    <!-- Have/Want filter pills -->
+    <div class="filter-row">
+      <button class="filter-tab hw-filter-tab active" data-hwfilter="all">All</button>
+      <button class="filter-tab hw-filter-tab" data-hwfilter="have">Have</button>
+      <button class="filter-tab hw-filter-tab" data-hwfilter="want">Want</button>
     </div>
     <div class="search-wrap">
       <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -487,7 +555,7 @@
     <div class="card-grid" id="card-grid"></div>
     <div class="no-results" id="no-results">
       <div class="no-results-icon">&#128269;</div>
-      <div>No cards match your search</div>
+      <div>No cards match your filters</div>
     </div>
   </section>
 
@@ -508,154 +576,166 @@
     const CARD_DATA = [
       { num:"1",   name:"Bulbasaur",                        series:"Series 1",    ungraded:"61.97",   psa10:"437.72",   snkrdunk:"https://snkrdunk.com/en/search?q=Bulbasaur+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Bulbasaur-Card-1" },
       { num:"1",   name:"The Puzzle of Pokemon Tower",      series:"Series III",  ungraded:"19.99",   psa10:"120.79",   snkrdunk:"https://snkrdunk.com/en/search?q=The+Puzzle+of+Pokemon+Tower+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/The-Puzzle-of-Pokemon-Tower-Card-49" },
-      { num:"2",   name:"Ouch at the Pokemon Mansion",      series:"Series III",  ungraded:"29.89",   psa10:"73.50",    snkrdunk:"https://snkrdunk.com/en/search?q=Ouch+at+the+Pokemon+Mansion+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Ouch-at-the-Pokemon-Mansion-Card-50" },
-      { num:"3",   name:"Violence in the Safari Zone",      series:"Series III",  ungraded:"19.96",   psa10:"93.00",    snkrdunk:"https://snkrdunk.com/en/search?q=Violence+in+the+Safari+Zone+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Violence-in-the-Safari-Zone-Card-51" },
-      { num:"4",   name:"Bulbasaur",                        series:"Series 1",    ungraded:"40.37",   psa10:"1094.72",  snkrdunk:"https://snkrdunk.com/en/search?q=Charmander+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Charmander-Card-4" },
-      { num:"4",   name:"Horsea of the Seafoam Islands",    series:"Series III",  ungraded:"14.81",   psa10:"50.49",    snkrdunk:"https://snkrdunk.com/en/search?q=Horsea+of+the+Seafoam+Islands+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Horsea-of-the-Seafoam-Islands-Card-52" },
-      { num:"5",   name:"The Last Cave-Cerulean",           series:"Series III",  ungraded:"20.16",   psa10:"64.60",    snkrdunk:"https://snkrdunk.com/en/search?q=The+Last+Cave-Cerulean+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/The-Last-Cave-Cerulean-Card-53" },
-      { num:"7",   name:"Squirtle",                         series:"Series 1",    ungraded:"49.42",   psa10:"372.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Squirtle+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Squirtle-Card-7" },
-      { num:"10",  name:"Caterpie",                         series:"Series 1",    ungraded:"20.14",   psa10:"127.51",   snkrdunk:"https://snkrdunk.com/en/search?q=Caterpie+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Caterpie-Card-10" },
-      { num:"11",  name:"Metapod",                          series:"Series 1",    ungraded:"18.50",   psa10:"47.66",    snkrdunk:"https://snkrdunk.com/en/search?q=Metapod+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Metapod-Card-11" },
-      { num:"13",  name:"Weedle",                           series:"Series 1",    ungraded:"21.44",   psa10:"96.20",    snkrdunk:"https://snkrdunk.com/en/search?q=Weedle+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Weedle-Card-13" },
-      { num:"14",  name:"Kakuna",                           series:"Series 1",    ungraded:"6.66",    psa10:"135.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Kakuna+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Kakuna-Card-14" },
-      { num:"16",  name:"Pidgey",                           series:"Series 1",    ungraded:"18.13",   psa10:"178.29",   snkrdunk:"https://snkrdunk.com/en/search?q=Pidgey+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Pidgey-Card-16" },
-      { num:"17",  name:"Pidgeotto",                        series:"Series III",  ungraded:"13.05",   psa10:"249.99",   snkrdunk:"https://snkrdunk.com/en/search?q=Pidgeotto+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Pidgeotto-Card-32" },
-      { num:"19",  name:"Rattata",                          series:"Series 1",    ungraded:"11.08",   psa10:"140.24",   snkrdunk:"https://snkrdunk.com/en/search?q=Rattata+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Rattata-Card-19" },
-      { num:"21",  name:"Spearow",                          series:"Series 2",    ungraded:"7.00",    psa10:"107.85",   snkrdunk:"https://snkrdunk.com/en/search?q=Spearow+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Spearow-Card-30" },
-      { num:"22",  name:"Fearow",                           series:"Series 2",    ungraded:"7.00",    psa10:"147.99",   snkrdunk:"https://snkrdunk.com/en/search?q=Fearow+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Fearow-Card-31" },
-      { num:"24",  name:"Arbok",                            series:"Series III",  ungraded:"12.68",   psa10:"182.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Arbok+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Arbok-Card-1" },
-      { num:"25",  name:"Ooyama's Pikachu",                 series:"Series III",  ungraded:"907.78",  psa10:"8100.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Ooyama%27s+Pikachu+vending+series+japanese",           pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Ooyama%2527s-Pikachu-Card-42" },
-      { num:"25",  name:"Pikachu",                          series:"Series 1",    ungraded:"49.99",   psa10:"550.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Pikachu+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Pikachu-Card-25" },
-      { num:"26",  name:"Raichu",                           series:"Series 2",    ungraded:"29.49",   psa10:"300.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Raichu+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Raichu-Card-13" },
-      { num:"27",  name:"Sandshrew",                        series:"Series 2",    ungraded:"7.12",    psa10:"457.99",   snkrdunk:"https://snkrdunk.com/en/search?q=Sandshrew+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Sandshrew-Card-20" },
-      { num:"28",  name:"Sandslash",                        series:"Series III",  ungraded:"6.20",    psa10:"129.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Sandslash+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Sandslash-Card-27" },
-      { num:"29",  name:"Nidoran♀",                         series:"Series 1",    ungraded:"8.88",    psa10:"45.51",    snkrdunk:"https://snkrdunk.com/en/search?q=Nidoran+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Nidoran-Card-29" },
-      { num:"30",  name:"Nidorina",                         series:"Series III",  ungraded:"9.97",    psa10:"170.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Nidorina+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Nidorina-Card-2" },
-      { num:"32",  name:"Nidoran♂",                         series:"Series 1",    ungraded:"6.98",    psa10:"64.63",    snkrdunk:"https://snkrdunk.com/en/search?q=Nidoran+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Nidoran-Card-32" },
-      { num:"33",  name:"Nidorino",                         series:"Series III",  ungraded:"10.27",   psa10:"157.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Nidorino+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Nidorino-Card-3" },
-      { num:"35",  name:"Clefairy",                         series:"Series 1",    ungraded:"29.17",   psa10:"302.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Clefairy+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Clefairy-Card-35" },
+      { num:"2",   name:"Ouch at the Pokemon Mansion",        series:"Series III",  ungraded:"29.89",   psa10:"73.50",    snkrdunk:"https://snkrdunk.com/en/search?q=Ouch+at+the+Pokemon+Mansion+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Ouch-at-the-Pokemon-Mansion-Card-50" },
+      { num:"3",   name:"Violence in the Safari Zone",       series:"Series III",  ungraded:"19.96",   psa10:"93.00",    snkrdunk:"https://snkrdunk.com/en/search?q=Violence+in+the+Safari+Zone+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Violence-in-the-Safari-Zone-Card-51" },
+      { num:"4",   name:"Bulbasaur",                         series:"Series 1",   ungraded:"40.37",   psa10:"1094.72",  snkrdunk:"https://snkrdunk.com/en/search?q=Charmander+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Charmander-Card-4" },
+      { num:"4",   name:"Horsea of the Seafoam Islands",     series:"Series III",  ungraded:"14.81",   psa10:"50.49",    snkrdunk:"https://snkrdunk.com/en/search?q=Horsea+of+the+Seafoam+Islands+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Horsea-of-the-Seafoam-Islands-Card-52" },
+      { num:"5",   name:"The Last Cave-Cerulean",            series:"Series III",  ungraded:"20.16",   psa10:"64.60",    snkrdunk:"https://snkrdunk.com/en/search?q=The+Last+Cave-Cerulean+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/The-Last-Cave-Cerulean-Card-53" },
+      { num:"7",   name:"Squirtle",                          series:"Series 1",    ungraded:"49.42",   psa10:"372.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Squirtle+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Squirtle-Card-7" },
+      { num:"10",  name:"Caterpie",                          series:"Series 1",    ungraded:"20.14",   psa10:"127.51",   snkrdunk:"https://snkrdunk.com/en/search?q=Caterpie+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Caterpie-Card-10" },
+      { num:"11",  name:"Metapod",                           series:"Series 1",    ungraded:"18.50",   psa10:"47.66",    snkrdunk:"https://snkrdunk.com/en/search?q=Metapod+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Metapod-Card-11" },
+      { num:"13",  name:"Weedle",                            series:"Series 1",    ungraded:"21.44",   psa10:"96.20",    snkrdunk:"https://snkrdunk.com/en/search?q=Weedle+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Weedle-Card-13" },
+      { num:"14",  name:"Kakuna",                            series:"Series 1",    ungraded:"6.66",    psa10:"135.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Kakuna+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Kakuna-Card-14" },
+      { num:"16",  name:"Pidgey",                            series:"Series 1",    ungraded:"18.13",   psa10:"178.29",   snkrdunk:"https://snkrdunk.com/en/search?q=Pidgey+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Pidgey-Card-16" },
+      { num:"17",  name:"Pidgeotto",                         series:"Series III",  ungraded:"13.05",   psa10:"249.99",   snkrdunk:"https://snkrdunk.com/en/search?q=Pidgeotto+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Pidgeotto-Card-32" },
+      { num:"19",  name:"Rattata",                           series:"Series 1",    ungraded:"11.08",   psa10:"140.24",   snkrdunk:"https://snkrdunk.com/en/search?q=Rattata+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Rattata-Card-19" },
+      { num:"21",  name:"Spearow",                           series:"Series 2",    ungraded:"7.00",    psa10:"107.85",   snkrdunk:"https://snkrdunk.com/en/search?q=Spearow+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Spearow-Card-30" },
+      { num:"22",  name:"Fearow",                            series:"Series 2",    ungraded:"7.00",    psa10:"147.99",   snkrdunk:"https://snkrdunk.com/en/search?q=Fearow+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Fearow-Card-31" },
+      { num:"24",  name:"Arbok",                             series:"Series III",  ungraded:"12.68",   psa10:"182.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Arbok+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Arbok-Card-1" },
+      { num:"25",  name:"Ooyama's Pikachu",                  series:"Series III",  ungraded:"907.78",  psa10:"8100.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Ooyama%27s+Pikachu+vending+series+japanese",           pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Ooyama%2527s-Pikachu-Card-42" },
+      { num:"25",  name:"Pikachu",                           series:"Series 1",    ungraded:"49.99",   psa10:"550.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Pikachu+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Pikachu-Card-25" },
+      { num:"26",  name:"Raichu",                            series:"Series 2",    ungraded:"29.49",   psa10:"300.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Raichu+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Raichu-Card-13" },
+      { num:"27",  name:"Sandshrew",                         series:"Series 2",    ungraded:"7.12",    psa10:"457.99",   snkrdunk:"https://snkrdunk.com/en/search?q=Sandshrew+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Sandshrew-Card-20" },
+      { num:"28",  name:"Sandslash",                         series:"Series III",  ungraded:"6.20",    psa10:"129.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Sandslash+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Sandslash-Card-27" },
+      { num:"29",  name:"Nidoran♀",                          series:"Series 1",    ungraded:"8.88",    psa10:"45.51",    snkrdunk:"https://snkrdunk.com/en/search?q=Nidoran+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Nidoran-Card-29" },
+      { num:"30",  name:"Nidorina",                          series:"Series III",  ungraded:"9.97",    psa10:"170.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Nidorina+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Nidorina-Card-2" },
+      { num:"32",  name:"Nidoran♂",                          series:"Series 1",    ungraded:"6.98",    psa10:"64.63",    snkrdunk:"https://snkrdunk.com/en/search?q=Nidoran+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Nidoran-Card-32" },
+      { num:"33",  name:"Nidorino",                          series:"Series III",  ungraded:"10.27",   psa10:"157.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Nidorino+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Nidorino-Card-3" },
+      { num:"35",  name:"Clefairy",                          series:"Series 1",    ungraded:"29.17",   psa10:"302.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Clefairy+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Clefairy-Card-35" },
       { num:"37",  name:"Vulpix",                           series:"Series III",  ungraded:"19.00",   psa10:"350.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Vulpix+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Vulpix-Card-9" },
-      { num:"40",  name:"Wigglytuff",                       series:"Series 1",    ungraded:"15.82",   psa10:"152.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Wigglytuff+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Wigglytuff-Card-40" },
-      { num:"41",  name:"Zubat",                            series:"Series 1",    ungraded:"11.77",   psa10:"62.67",    snkrdunk:"https://snkrdunk.com/en/search?q=Zubat+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Zubat-Card-41" },
-      { num:"42",  name:"Golbat",                           series:"Series 1",    ungraded:"6.39",    psa10:"168.61",   snkrdunk:"https://snkrdunk.com/en/search?q=Golbat+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Golbat-Card-42" },
-      { num:"46",  name:"Paras",                            series:"Series 1",    ungraded:"6.33",    psa10:"119.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Paras+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Paras-Card-46" },
-      { num:"47",  name:"Parasect",                         series:"Series 1",    ungraded:"7.29",    psa10:"100.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Parasect+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Parasect-Card-47" },
-      { num:"48",  name:"Venonat",                          series:"Series III",  ungraded:"10.00",   psa10:"200.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Venonat+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Venonat-Card-4" },
-      { num:"49",  name:"Venomoth",                         series:"Series 2",    ungraded:"6.65",    psa10:"115.75",   snkrdunk:"https://snkrdunk.com/en/search?q=Venomoth+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Venomoth-Card-1" },
-      { num:"55",  name:"Golduck",                          series:"Series III",  ungraded:"10.05",  psa10:"162.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Golduck+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Golduck-Card-13" },
-      { num:"58",  name:"Growlithe",                        series:"Series III",  ungraded:"48.83",   psa10:"675.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Growlithe+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Growlithe-Card-10" },
-      { num:"60",  name:"Poliwag",                          series:"Series 1",    ungraded:"8.45",    psa10:"100.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Poliwag+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Poliwag-Card-60" },
-      { num:"61",  name:"Poliwhirl",                        series:"Series 1",    ungraded:"16.85",   psa10:"343.59",   snkrdunk:"https://snkrdunk.com/en/search?q=Poliwhirl+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Poliwhirl-Card-61" },
-      { num:"62",  name:"Poliwrath",                        series:"Series 1",    ungraded:"50.89",   psa10:"361.98",   snkrdunk:"https://snkrdunk.com/en/search?q=Poliwrath+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Poliwrath-Card-62" },
-      { num:"63",  name:"Abra",                             series:"Series 1",    ungraded:"22.60",   psa10:"379.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Abra+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Abra-Card-63" },
-      { num:"64",  name:"Kadabra (Yoshida)",                series:"Series III",  ungraded:"10.75",  psa10:"317.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Kadabra+Yoshida+vending+series+japanese",            pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Kadabra-%28Yoshida%29-Card-19" },
-      { num:"64",  name:"Kadabra",                          series:"Series III",  ungraded:"18.84",   psa10:"645.26",   snkrdunk:"https://snkrdunk.com/en/search?q=Kadabra+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Kadabra-Card-20" },
-      { num:"65",  name:"Alakazam (Masaki Promo)",          series:"Masaki Promo",ungraded:"162.63",  psa10:"10031.77", snkrdunk:"https://snkrdunk.com/en/search?q=Alakazam+Masaki+Promo+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Alakazam-%28Masaki-Promo%29-Card-65" },
-      { num:"65",  name:"Dodrio",                           series:"Series 1",    ungraded:"4.45",    psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Dodrio+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Dodrio-Card-65" },
-      { num:"66",  name:"Machop",                           series:"Series 2",    ungraded:"29.98",   psa10:"249.99",   snkrdunk:"https://snkrdunk.com/en/search?q=Machop+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Machop-Card-21" },
-      { num:"67",  name:"Machoke",                          series:"Series III",  ungraded:"56.50",   psa10:"922.64",   snkrdunk:"https://snkrdunk.com/en/search?q=Machoke+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Machoke-Card-28" },
-      { num:"67",  name:"Machoke (Series II)",              series:"Series 2",    ungraded:"13.99",  psa10:"270.71",   snkrdunk:"https://snkrdunk.com/en/search?q=Machoke+Series+II+vending+series+japanese",           pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Machoke-%28Series-II%29-Card-22" },
-      { num:"68",  name:"Machamp (Masaki Promo)",           series:"Masaki Promo",ungraded:"607.52", psa10:"5537.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Machamp+Masaki+Promo+vending+series+japanese",        pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Machamp-%28Masaki-Promo%29-Card-68" },
-      { num:"69",  name:"Bellsprout",                       series:"Series III",  ungraded:"9.32",    psa10:"199.38",   snkrdunk:"https://snkrdunk.com/en/search?q=Bellsprout+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Bellsprout-Card-5" },
-      { num:"70",  name:"Weepinbell",                       series:"Series III",  ungraded:"15.54",   psa10:"129.12",   snkrdunk:"https://snkrdunk.com/en/search?q=Weepinbell+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Weepinbell-Card-6" },
-      { num:"74",  name:"Geodude",                          series:"Series 1",    ungraded:"7.24",    psa10:"77.72",    snkrdunk:"https://snkrdunk.com/en/search?q=Geodude+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Geodude-Card-74" },
-      { num:"75",  name:"Graveler",                         series:"Series III",  ungraded:"5.98",    psa10:"188.75",   snkrdunk:"https://snkrdunk.com/en/search?q=Graveler+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Graveler-Card-29" },
-      { num:"75",  name:"Graveler (Series II)",             series:"Series 2",    ungraded:"12.50",  psa10:"122.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Graveler+Series+II+vending+series+japanese",         pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Graveler-%28Series-II%29-Card-23" },
-      { num:"76",  name:"Golem",                            series:"Unknown",     ungraded:"19.99",   psa10:"191.38",   snkrdunk:"https://snkrdunk.com/en/search?q=Golem+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Golem-Card-76" },
-      { num:"76",  name:"Golem (Masaki)",                   series:"Masaki",      ungraded:"373.42",  psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Golem+Masaki+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Golem-%28Masaki%29-Card-76" },
-      { num:"77",  name:"Ponyta",                           series:"Series III",  ungraded:"7.95",    psa10:"174.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Ponyta+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Ponyta-Card-11" },
-      { num:"78",  name:"Rapidash",                         series:"Series 1",    ungraded:"9.62",    psa10:"31.78",    snkrdunk:"https://snkrdunk.com/en/search?q=Rapidash+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Rapidash-Card-78" },
-      { num:"80",  name:"Slowbro",                          series:"Series III",  ungraded:"21.54",  psa10:"410.98",   snkrdunk:"https://snkrdunk.com/en/search?q=Slowbro+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Slowbro-Card-21" },
-      { num:"81",  name:"Magnemite",                        series:"Series 2",    ungraded:"14.14",  psa10:"170.51",   snkrdunk:"https://snkrdunk.com/en/search?q=Magnemite+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Magnemite-Card-14" },
-      { num:"82",  name:"Magneton",                         series:"Series 2",    ungraded:"9.65",   psa10:"176.44",   snkrdunk:"https://snkrdunk.com/en/search?q=Magneton+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Magneton-Card-15" },
-      { num:"84",  name:"Doduo",                            series:"Series 1",    ungraded:"19.99",   psa10:"88.50",    snkrdunk:"https://snkrdunk.com/en/search?q=Doduo+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Doduo-Card-84" },
-      { num:"85",  name:"Dodrio",                           series:"Series 1",    ungraded:"6.34",    psa10:"124.59",   snkrdunk:"https://snkrdunk.com/en/search?q=Dodrio+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Dodrio-Card-85" },
-      { num:"86",  name:"Seel",                             series:"Series 2",    ungraded:"11.62",  psa10:"98.89",    snkrdunk:"https://snkrdunk.com/en/search?q=Seel+vending+series+japanese",                     pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Seel-Card-6" },
-      { num:"87",  name:"Dewgong",                          series:"Series 2",    ungraded:"16.26",  psa10:"150.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Dewgong+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Dewgong-Card-7" },
-      { num:"88",  name:"Grimer",                           series:"Series 2",    ungraded:"13.99",  psa10:"152.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Grimer+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Grimer-Card-2" },
-      { num:"90",  name:"Shellder",                         series:"Series 2",    ungraded:"16.28",  psa10:"305.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Shellder+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Shellder-Card-8" },
-      { num:"92",  name:"Gastly",                           series:"Series III",  ungraded:"20.47",  psa10:"625.45",   snkrdunk:"https://snkrdunk.com/en/search?q=Gastly+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Gastly-Card-22" },
-      { num:"93",  name:"Haunter (Kizuki)",                 series:"Series III",  ungraded:"80.00",  psa10:"812.31",   snkrdunk:"https://snkrdunk.com/en/search?q=Haunter+Kizuki+vending+series+japanese",              pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Haunter-%28Kizuki%29-Card-23" },
-      { num:"93",  name:"Haunter",                          series:"Series III",  ungraded:"81.51",  psa10:"1110.01",  snkrdunk:"https://snkrdunk.com/en/search?q=Haunter+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Haunter-Card-23" },
-      { num:"94",  name:"Gengar",                           series:"Unknown",     ungraded:"62.50",   psa10:"9999.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Gengar+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Gengar-Card-94" },
-      { num:"94",  name:"Gengar (Masaki)",                  series:"Masaki",      ungraded:"2179.50", psa10:"16127.26", snkrdunk:"https://snkrdunk.com/en/search?q=Gengar+Masaki+vending+series+japanese",              pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Gengar-%28Masaki%29-Card-94" },
-      { num:"95",  name:"Onix",                             series:"Series 2",    ungraded:"42.56",  psa10:"450.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Onix+vending+series+japanese",                     pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Onix-Card-24" },
-      { num:"97",  name:"Hypno",                            series:"Series III",  ungraded:"26.99",  psa10:"390.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Hypno+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Hypno-Card-25" },
-      { num:"98",  name:"Krabby",                           series:"Series 2",    ungraded:"11.56",  psa10:"211.75",   snkrdunk:"https://snkrdunk.com/en/search?q=Krabby+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Krabby-Card-9" },
-      { num:"99",  name:"Kingler",                          series:"Series III",  ungraded:"14.99",  psa10:"242.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Kingler+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Kingler-Card-14" },
-      { num:"100", name:"Voltorb",                          series:"Series 2",    ungraded:"28.99",  psa10:"439.04",   snkrdunk:"https://snkrdunk.com/en/search?q=Voltorb+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Voltorb-Card-16" },
-      { num:"104", name:"Cubone (Glossy)",                  series:"Glossy",      ungraded:"29.80",  psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Cubone+Glossy+vending+series+japanese",              pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Cubone-%28Glossy%29-Card-104" },
-      { num:"104", name:"Cubone",                           series:"Series III",  ungraded:"43.17",  psa10:"781.05",   snkrdunk:"https://snkrdunk.com/en/search?q=Cubone+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Cubone-Card-30" },
-      { num:"105", name:"Marowak",                          series:"Series 2",    ungraded:"23.73",  psa10:"168.12",   snkrdunk:"https://snkrdunk.com/en/search?q=Marowak+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Marowak-Card-25" },
-      { num:"106", name:"Hitmonlee",                        series:"Series 2",    ungraded:"23.00",  psa10:"499.65",   snkrdunk:"https://snkrdunk.com/en/search?q=Hitmonlee+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Hitmonlee-Card-26" },
-      { num:"107", name:"Hitmonchan",                       series:"Series 2",    ungraded:"32.15",  psa10:"385.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Hitmonchan+vending+series+japanese",                pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Hitmonchan-Card-27" },
-      { num:"108", name:"Lickitung",                        series:"Series 1",    ungraded:"17.00",  psa10:"109.81",   snkrdunk:"https://snkrdunk.com/en/search?q=Lickitung+vending+series+japanese",                pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Lickitung-Card-108" },
-      { num:"109", name:"Koffing",                          series:"Series 2",    ungraded:"35.41",  psa10:"389.25",   snkrdunk:"https://snkrdunk.com/en/search?q=Koffing+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Koffing-Card-3" },
-      { num:"110", name:"Weezing",                          series:"Series III",  ungraded:"12.12", psa10:"218.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Weezing+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Weezing-Card-7" },
-      { num:"112", name:"Rhydon",                           series:"Series III",  ungraded:"30.74", psa10:"165.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Rhydon+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Rhydon-Card-31" },
-      { num:"113", name:"Chansey",                         series:"Series 1",    ungraded:"84.50",  psa10:"1625.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Chansey+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Chansey-Card-113" },
-      { num:"114", name:"Tangela",                         series:"Series 2",    ungraded:"9.05",   psa10:"140.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Tangela+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Tangela-Card-4" },
-      { num:"115", name:"Kangaskhan",                      series:"Series III",  ungraded:"15.24",  psa10:"383.40",   snkrdunk:"https://snkrdunk.com/en/search?q=Kangaskhan+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Kangaskhan-Card-33" },
-      { num:"116", name:"Horsea",                          series:"Series III",  ungraded:"9.24",   psa10:"135.97",   snkrdunk:"https://snkrdunk.com/en/search?q=Horsea+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Horsea-Card-15" },
-      { num:"117", name:"Seadra",                          series:"Series III",  ungraded:"31.24",  psa10:"202.63",   snkrdunk:"https://snkrdunk.com/en/search?q=Seadra+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Seadra-Card-16" },
-      { num:"120", name:"Staryu",                          series:"Series III",  ungraded:"8.48",   psa10:"153.87",   snkrdunk:"https://snkrdunk.com/en/search?q=Staryu+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Staryu-Card-17" },
-      { num:"122", name:"Mr. Mime",                        series:"Series 1",    ungraded:"16.25",  psa10:"359.68",   snkrdunk:"https://snkrdunk.com/en/search?q=Mr.+Mime+vending+series+japanese",                pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Mr-Mime-Card-122" },
-      { num:"123", name:"Scyther",                         series:"Series III",  ungraded:"22.53",  psa10:"297.15",   snkrdunk:"https://snkrdunk.com/en/search?q=Scyther+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Scyther-Card-8" },
-      { num:"124", name:"Jynx",                            series:"Series 2",    ungraded:"8.29",   psa10:"315.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Jynx+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Jynx-Card-19" },
-      { num:"125", name:"Electabuzz",                      series:"Series 2",    ungraded:"12.98",  psa10:"124.99",   snkrdunk:"https://snkrdunk.com/en/search?q=Electabuzz+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Electabuzz-Card-17" },
-      { num:"126", name:"Magmar",                          series:"Series III",  ungraded:"14.50",  psa10:"144.10",   snkrdunk:"https://snkrdunk.com/en/search?q=Magmar+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Magmar-Card-12" },
-      { num:"127", name:"Pinsir",                          series:"Series 1",    ungraded:"12.14",  psa10:"84.75",    snkrdunk:"https://snkrdunk.com/en/search?q=Pinsir+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Pinsir-Card-127" },
-      { num:"128", name:"Tauros",                          series:"Series III",  ungraded:"14.00",  psa10:"275.58",   snkrdunk:"https://snkrdunk.com/en/search?q=Tauros+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Tauros-Card-34" },
-      { num:"131", name:"Lapras",                          series:"Series 2",    ungraded:"19.99",  psa10:"120.11",   snkrdunk:"https://snkrdunk.com/en/search?q=Lapras+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Lapras-Card-10" },
-      { num:"132", name:"Ditto",                           series:"Series 2",    ungraded:"74.48",  psa10:"710.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Ditto+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Ditto-Card-32" },
-      { num:"133", name:"Eevee",                           series:"Series 1",    ungraded:"23.32",  psa10:"882.97",   snkrdunk:"https://snkrdunk.com/en/search?q=Eevee+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Eevee-Card-133" },
-      { num:"137", name:"Porygon",                         series:"Series 1",    ungraded:"16.00",  psa10:"153.08",   snkrdunk:"https://snkrdunk.com/en/search?q=Porygon+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Porygon-Card-137" },
-      { num:"138", name:"Omanyte",                         series:"Series III",  ungraded:"21.45", psa10:"144.45",   snkrdunk:"https://snkrdunk.com/en/search?q=Omanyte+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Omanyte-Card-18" },
-      { num:"138", name:"Omanyte (Series II)",             series:"Series 2",    ungraded:"34.92", psa10:"463.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Omanyte+Series+II+vending+series+japanese",         pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Omanyte-%28Series-II%29-Card-11" },
-      { num:"139", name:"Omastar (Masaki Promo)",          series:"Masaki Promo",ungraded:"133.20",psa10:"7500.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Omastar+Masaki+Promo+vending+series+japanese",      pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Omastar-%28Masaki-Promo%29-Card-139" },
-      { num:"140", name:"Kabuto",                          series:"Series 2",    ungraded:"81.68", psa10:"1096.75",  snkrdunk:"https://snkrdunk.com/en/search?q=Kabuto+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Kabuto-Card-28" },
-      { num:"142", name:"Aerodactyl",                      series:"Series 2",    ungraded:"37.12", psa10:"244.47",   snkrdunk:"https://snkrdunk.com/en/search?q=Aerodactyl+vending+series+japanese",                pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Aerodactyl-Card-29" },
-      { num:"143", name:"Snorlax",                         series:"Series 1",    ungraded:"206.94",psa10:"5225.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Snorlax+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Snorlax-Card-143" },
-      { num:"144", name:"Articuno",                        series:"Series 2",    ungraded:"37.99", psa10:"400.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Articuno+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Articuno-Card-12" },
-      { num:"145", name:"Zapdos",                          series:"Series 2",    ungraded:"32.57", psa10:"319.40",   snkrdunk:"https://snkrdunk.com/en/search?q=Zapdos+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Zapdos-Card-18" },
-      { num:"146", name:"Moltres",                         series:"Series 2",    ungraded:"28.09", psa10:"427.75",   snkrdunk:"https://snkrdunk.com/en/search?q=Moltres+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Moltres-Card-5" },
-      { num:"150", name:"Mewtwo",                          series:"Unknown",     ungraded:"600.00",psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Mewtwo+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Mewtwo-Card-150" },
-      { num:"150", name:"Mewtwo",                          series:"Series 1",    ungraded:"64.49", psa10:"1645.08",  snkrdunk:"https://snkrdunk.com/en/search?q=Mewtwo+Series+1+vending+series+japanese",         pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Mewtwo-Card-150" },
-      { num:"150", name:"Mewtwo",                          series:"Series III",  ungraded:"59.26", psa10:"2752.50",  snkrdunk:"https://snkrdunk.com/en/search?q=Mewtwo+Series+III+vending+series+japanese",        pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Mewtwo-Card-26" },
-      { num:"237", name:"Snorlax Prism",                   series:"Prism",       ungraded:"365.99",psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Snorlax+Prism+vending+series+japanese",           pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Snorlax-Prism-Card-237" },
-      { num:"269", name:"Gloom vs Snorlax",                series:"Unknown",     ungraded:"29.99", psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Gloom+vs+Snorlax+vending+series+japanese",       pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Gloom-vs-Snorlax-Card-269" },
-      { num:"MOVIE43",name:"Snorlax & Others Prism",       series:"Prism",       ungraded:"84.50", psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Snorlax+%26+Others+Prism+vending+series+japanese", pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Snorlax-%26-Others-Prism-Card-MOVIE43" },
-      { num:"N/A",  name:"Imakuni's Nasty Plot",           series:"Series III",  ungraded:"57.05", psa10:"152.18",   snkrdunk:"https://snkrdunk.com/en/search?q=Imakuni%27s+Nasty+Plot+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Imakuni%2527s-Nasty-Plot-Card-44" },
-      { num:"N/A",  name:"Prize Battle",                  series:"Series III",  ungraded:"22.78", psa10:"118.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Prize+Battle+vending+series+japanese",              pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Prize-Battle-Card-37" },
-      { num:"N/A",  name:"Imakuni's PC",                   series:"Series III",  ungraded:"31.88", psa10:"138.80",   snkrdunk:"https://snkrdunk.com/en/search?q=Imakuni%27s+PC+vending+series+japanese",            pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Imakuni%2527s-PC-Card-43" },
-      { num:"N/A",  name:"Lose?",                          series:"Series III",  ungraded:"44.00", psa10:"357.21",   snkrdunk:"https://snkrdunk.com/en/search?q=Lose%3F+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Lose-Card-46" },
-      { num:"N/A",  name:"Master Ball",                    series:"Series 2",    ungraded:"5.89",  psa10:"814.96",   snkrdunk:"https://snkrdunk.com/en/search?q=Master+Ball+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Master-Ball-Card-34" },
-      { num:"N/A",  name:"Max Revive",                    series:"Series 2",    ungraded:"4.73",  psa10:"56.00",    snkrdunk:"https://snkrdunk.com/en/search?q=Max+Revive+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Max-Revive-Card-35" },
-      { num:"N/A",  name:"Moon Stone",                    series:"Series 1",    ungraded:"5.99",  psa10:"102.16",   snkrdunk:"https://snkrdunk.com/en/search?q=Moon+Stone+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Moon-Stone-Card-N-A" },
-      { num:"N/A",  name:"Pokemon Machine",                series:"Series III",  ungraded:"14.95", psa10:"938.18",   snkrdunk:"https://snkrdunk.com/en/search?q=Pokemon+Machine+vending+series+japanese",           pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Pokemon-Machine-Card-47" },
-      { num:"N/A",  name:"Pokemon Retransfer",             series:"Series III",  ungraded:"3.86",  psa10:"95.99",    snkrdunk:"https://snkrdunk.com/en/search?q=Pokemon+Retransfer+vending+series+japanese",       pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Pokemon-Retransfer-Card-35" },
-      { num:"N/A",  name:"Pokemon Tower",                  series:"Series III",  ungraded:"6.46",  psa10:"125.40",   snkrdunk:"https://snkrdunk.com/en/search?q=Pokemon+Tower+vending+series+japanese",             pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Pokemon-Tower-Card-49" },
-      { num:"N/A",  name:"Damage from Confusion",          series:"Series III",  ungraded:"47.85", psa10:"290.88",   snkrdunk:"https://snkrdunk.com/en/search?q=Damage+from+Confusion+vending+series+japanese",     pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Damage-from-Confusion-Card-38" },
-      { num:"N/A",  name:"Deck Battle",                   series:"Series III",  ungraded:"28.24", psa10:"97.78",    snkrdunk:"https://snkrdunk.com/en/search?q=Deck+Battle+vending+series+japanese",              pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Deck-Battle-Card-39" },
-      { num:"N/A",  name:"Imakuni's Corner",              series:"Series III",  ungraded:"50.94", psa10:"149.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Imakuni%27s+Corner+vending+series+japanese",        pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Imakuni%2527s-Corner-Card-45" },
-      { num:"N/A",  name:"Deck Exchange",                series:"Series III",  ungraded:"42.72", psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Deck+Exchange+vending+series+japanese",             pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Deck-Exchange-Card-41" },
-      { num:"N/A",  name:"Flash",                         series:"Series 2",    ungraded:"",    psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Flash+vending+series+japanese+pokemon",           pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Flash-Card-33" },
-      { num:"N/A",  name:"Guard Spec",                   series:"Series 2",    ungraded:"",    psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Guard+Spec+vending+series+japanese+pokemon",      pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Guard-Spec-Card-36" },
-      { num:"N/A",  name:"Bill's PC",                     series:"Series III",  ungraded:"",    psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Bill%27s+PC+vending+series+japanese",             pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Bills-PC-Card-48" },
-      { num:"N/A",  name:"3 vs 3 Dugtrio Team Battle",   series:"Series III",  ungraded:"",    psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=3+vs+3+Dugtrio+Team+Battle+vending+series+japanese", pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/3-vs-3-Dugtrio-Team-Battle-Card-40" },
+      { num:"40",  name:"Wigglytuff",                        series:"Series 1",    ungraded:"15.82",   psa10:"152.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Wigglytuff+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Wigglytuff-Card-40" },
+      { num:"41",  name:"Zubat",                             series:"Series 1",    ungraded:"11.77",   psa10:"62.67",    snkrdunk:"https://snkrdunk.com/en/search?q=Zubat+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Zubat-Card-41" },
+      { num:"42",  name:"Golbat",                            series:"Series 1",    ungraded:"6.39",    psa10:"168.61",   snkrdunk:"https://snkrdunk.com/en/search?q=Golbat+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Golbat-Card-42" },
+      { num:"46",  name:"Paras",                             series:"Series 1",    ungraded:"6.33",    psa10:"119.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Paras+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Paras-Card-46" },
+      { num:"47",  name:"Parasect",                          series:"Series 1",    ungraded:"7.29",    psa10:"100.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Parasect+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Parasect-Card-47" },
+      { num:"48",  name:"Venonat",                           series:"Series III",  ungraded:"10.00",   psa10:"200.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Venonat+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Venonat-Card-4" },
+      { num:"49",  name:"Venomoth",                          series:"Series 2",    ungraded:"6.65",    psa10:"115.75",   snkrdunk:"https://snkrdunk.com/en/search?q=Venomoth+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Venomoth-Card-1" },
+      { num:"55",  name:"Golduck",                           series:"Series III",  ungraded:"10.05",  psa10:"162.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Golduck+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Golduck-Card-13" },
+      { num:"58",  name:"Growlithe",                         series:"Series III",  ungraded:"48.83",   psa10:"675.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Growlithe+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Growlithe-Card-10" },
+      { num:"60",  name:"Poliwag",                           series:"Series 1",    ungraded:"8.45",    psa10:"100.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Poliwag+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Poliwag-Card-60" },
+      { num:"61",  name:"Poliwhirl",                         series:"Series 1",    ungraded:"16.85",   psa10:"343.59",   snkrdunk:"https://snkrdunk.com/en/search?q=Poliwhirl+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Poliwhirl-Card-61" },
+      { num:"62",  name:"Poliwrath",                         series:"Series 1",    ungraded:"50.89",   psa10:"361.98",   snkrdunk:"https://snkrdunk.com/en/search?q=Poliwrath+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Poliwrath-Card-62" },
+      { num:"63",  name:"Abra",                              series:"Series 1",    ungraded:"22.60",   psa10:"379.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Abra+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Abra-Card-63" },
+      { num:"64",  name:"Kadabra (Yoshida)",                 series:"Series III",  ungraded:"10.75",  psa10:"317.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Kadabra+Yoshida+vending+series+japanese",            pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Kadabra-%28Yoshida%29-Card-19" },
+      { num:"64",  name:"Kadabra",                           series:"Series III",  ungraded:"18.84",   psa10:"645.26",   snkrdunk:"https://snkrdunk.com/en/search?q=Kadabra+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Kadabra-Card-20" },
+      { num:"65",  name:"Alakazam (Masaki Promo)",           series:"Masaki Promo",ungraded:"162.63",  psa10:"10031.77", snkrdunk:"https://snkrdunk.com/en/search?q=Alakazam+Masaki+Promo+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Alakazam-%28Masaki-Promo%29-Card-65" },
+      { num:"65",  name:"Dodrio",                            series:"Series 1",    ungraded:"4.45",    psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Dodrio+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Dodrio-Card-65" },
+      { num:"66",  name:"Machop",                            series:"Series 2",    ungraded:"29.98",   psa10:"249.99",   snkrdunk:"https://snkrdunk.com/en/search?q=Machop+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Machop-Card-21" },
+      { num:"67",  name:"Machoke",                           series:"Series III",  ungraded:"56.50",   psa10:"922.64",   snkrdunk:"https://snkrdunk.com/en/search?q=Machoke+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Machoke-Card-28" },
+      { num:"67",  name:"Machoke (Series II)",               series:"Series 2",    ungraded:"13.99",  psa10:"270.71",   snkrdunk:"https://snkrdunk.com/en/search?q=Machoke+Series+II+vending+series+japanese",           pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Machoke-%28Series-II%29-Card-22" },
+      { num:"68",  name:"Machamp (Masaki Promo)",            series:"Masaki Promo",ungraded:"607.52", psa10:"5537.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Machamp+Masaki+Promo+vending+series+japanese",        pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Machamp-%28Masaki-Promo%29-Card-68" },
+      { num:"69",  name:"Bellsprout",                        series:"Series III",  ungraded:"9.32",    psa10:"199.38",   snkrdunk:"https://snkrdunk.com/en/search?q=Bellsprout+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Bellsprout-Card-5" },
+      { num:"70",  name:"Weepinbell",                        series:"Series III",  ungraded:"15.54",   psa10:"129.12",   snkrdunk:"https://snkrdunk.com/en/search?q=Weepinbell+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Weepinbell-Card-6" },
+      { num:"74",  name:"Geodude",                           series:"Series 1",    ungraded:"7.24",    psa10:"77.72",    snkrdunk:"https://snkrdunk.com/en/search?q=Geodude+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Geodude-Card-74" },
+      { num:"75",  name:"Graveler",                          series:"Series III",  ungraded:"5.98",    psa10:"188.75",   snkrdunk:"https://snkrdunk.com/en/search?q=Graveler+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Graveler-Card-29" },
+      { num:"75",  name:"Graveler (Series II)",              series:"Series 2",    ungraded:"12.50",  psa10:"122.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Graveler+Series+II+vending+series+japanese",         pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Graveler-%28Series-II%29-Card-23" },
+      { num:"76",  name:"Golem",                             series:"Unknown",     ungraded:"19.99",   psa10:"191.38",   snkrdunk:"https://snkrdunk.com/en/search?q=Golem+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Golem-Card-76" },
+      { num:"76",  name:"Golem (Masaki)",                    series:"Masaki",      ungraded:"373.42",  psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Golem+Masaki+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Golem-%28Masaki%29-Card-76" },
+      { num:"77",  name:"Ponyta",                            series:"Series III",  ungraded:"7.95",    psa10:"174.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Ponyta+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Ponyta-Card-11" },
+      { num:"78",  name:"Rapidash",                          series:"Series 1",    ungraded:"9.62",    psa10:"31.78",    snkrdunk:"https://snkrdunk.com/en/search?q=Rapidash+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Rapidash-Card-78" },
+      { num:"80",  name:"Slowbro",                           series:"Series III",  ungraded:"21.54",  psa10:"410.98",   snkrdunk:"https://snkrdunk.com/en/search?q=Slowbro+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Slowbro-Card-21" },
+      { num:"81",  name:"Magnemite",                         series:"Series 2",    ungraded:"14.14",  psa10:"170.51",   snkrdunk:"https://snkrdunk.com/en/search?q=Magnemite+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Magnemite-Card-14" },
+      { num:"82",  name:"Magneton",                          series:"Series 2",    ungraded:"9.65",   psa10:"176.44",   snkrdunk:"https://snkrdunk.com/en/search?q=Magneton+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Magneton-Card-15" },
+      { num:"84",  name:"Doduo",                             series:"Series 1",    ungraded:"19.99",   psa10:"88.50",    snkrdunk:"https://snkrdunk.com/en/search?q=Doduo+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Doduo-Card-84" },
+      { num:"85",  name:"Dodrio",                            series:"Series 1",    ungraded:"6.34",    psa10:"124.59",   snkrdunk:"https://snkrdunk.com/en/search?q=Dodrio+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Dodrio-Card-85" },
+      { num:"86",  name:"Seel",                              series:"Series 2",    ungraded:"11.62",  psa10:"98.89",    snkrdunk:"https://snkrdunk.com/en/search?q=Seel+vending+series+japanese",                     pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Seel-Card-6" },
+      { num:"87",  name:"Dewgong",                           series:"Series 2",    ungraded:"16.26",  psa10:"150.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Dewgong+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Dewgong-Card-7" },
+      { num:"88",  name:"Grimer",                            series:"Series 2",    ungraded:"13.99",  psa10:"152.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Grimer+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Grimer-Card-2" },
+      { num:"90",  name:"Shellder",                          series:"Series 2",    ungraded:"16.28",  psa10:"305.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Shellder+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Shellder-Card-8" },
+      { num:"92",  name:"Gastly",                            series:"Series III",  ungraded:"20.47",  psa10:"625.45",   snkrdunk:"https://snkrdunk.com/en/search?q=Gastly+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Gastly-Card-22" },
+      { num:"93",  name:"Haunter (Kizuki)",                  series:"Series III",  ungraded:"80.00",  psa10:"812.31",   snkrdunk:"https://snkrdunk.com/en/search?q=Haunter+Kizuki+vending+series+japanese",              pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Haunter-%28Kizuki%29-Card-23" },
+      { num:"93",  name:"Haunter",                           series:"Series III",  ungraded:"81.51",  psa10:"1110.01",  snkrdunk:"https://snkrdunk.com/en/search?q=Haunter+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Haunter-Card-23" },
+      { num:"94",  name:"Gengar",                            series:"Unknown",     ungraded:"62.50",   psa10:"9999.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Gengar+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Gengar-Card-94" },
+      { num:"94",  name:"Gengar (Masaki)",                   series:"Masaki",      ungraded:"2179.50", psa10:"16127.26", snkrdunk:"https://snkrdunk.com/en/search?q=Gengar+Masaki+vending+series+japanese",              pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Gengar-%28Masaki%29-Card-94" },
+      { num:"95",  name:"Onix",                              series:"Series 2",    ungraded:"42.56",  psa10:"450.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Onix+vending+series+japanese",                     pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Onix-Card-24" },
+      { num:"97",  name:"Hypno",                             series:"Series III",  ungraded:"26.99",  psa10:"390.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Hypno+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Hypno-Card-25" },
+      { num:"98",  name:"Krabby",                            series:"Series 2",    ungraded:"11.56",  psa10:"211.75",   snkrdunk:"https://snkrdunk.com/en/search?q=Krabby+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Krabby-Card-9" },
+      { num:"99",  name:"Kingler",                           series:"Series III",  ungraded:"14.99",  psa10:"242.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Kingler+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Kingler-Card-14" },
+      { num:"100", name:"Voltorb",                           series:"Series 2",    ungraded:"28.99",  psa10:"439.04",   snkrdunk:"https://snkrdunk.com/en/search?q=Voltorb+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Voltorb-Card-16" },
+      { num:"104", name:"Cubone (Glossy)",                   series:"Glossy",      ungraded:"29.80",  psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Cubone+Glossy+vending+series+japanese",              pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Cubone-%28Glossy%29-Card-104" },
+      { num:"104", name:"Cubone",                            series:"Series III",  ungraded:"43.17",  psa10:"781.05",   snkrdunk:"https://snkrdunk.com/en/search?q=Cubone+vending+series+japanese",                    pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Cubone-Card-30" },
+      { num:"105", name:"Marowak",                           series:"Series 2",    ungraded:"23.73",  psa10:"168.12",   snkrdunk:"https://snkrdunk.com/en/search?q=Marowak+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Marowak-Card-25" },
+      { num:"106", name:"Hitmonlee",                         series:"Series 2",    ungraded:"23.00",  psa10:"499.65",   snkrdunk:"https://snkrdunk.com/en/search?q=Hitmonlee+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Hitmonlee-Card-26" },
+      { num:"107", name:"Hitmonchan",                        series:"Series 2",    ungraded:"32.15",  psa10:"385.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Hitmonchan+vending+series+japanese",                pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Hitmonchan-Card-27" },
+      { num:"108", name:"Lickitung",                         series:"Series 1",    ungraded:"17.00",  psa10:"109.81",   snkrdunk:"https://snkrdunk.com/en/search?q=Lickitung+vending+series+japanese",                pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Lickitung-Card-108" },
+      { num:"109", name:"Koffing",                           series:"Series 2",    ungraded:"35.41",  psa10:"389.25",   snkrdunk:"https://snkrdunk.com/en/search?q=Koffing+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Koffing-Card-3" },
+      { num:"110", name:"Weezing",                           series:"Series III",  ungraded:"12.12", psa10:"218.50",   snkrdunk:"https://snkrdunk.com/en/search?q=Weezing+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Weezing-Card-7" },
+      { num:"112", name:"Rhydon",                            series:"Series III",  ungraded:"30.74", psa10:"165.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Rhydon+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Rhydon-Card-31" },
+      { num:"113", name:"Chansey",                           series:"Series 1",    ungraded:"84.50",  psa10:"1625.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Chansey+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Chansey-Card-113" },
+      { num:"114", name:"Tangela",                           series:"Series 2",    ungraded:"9.05",   psa10:"140.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Tangela+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Tangela-Card-4" },
+      { num:"115", name:"Kangaskhan",                        series:"Series III",  ungraded:"15.24",  psa10:"383.40",   snkrdunk:"https://snkrdunk.com/en/search?q=Kangaskhan+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Kangaskhan-Card-33" },
+      { num:"116", name:"Horsea",                            series:"Series III",  ungraded:"9.24",   psa10:"135.97",   snkrdunk:"https://snkrdunk.com/en/search?q=Horsea+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Horsea-Card-15" },
+      { num:"117", name:"Seadra",                            series:"Series III",  ungraded:"31.24",  psa10:"202.63",   snkrdunk:"https://snkrdunk.com/en/search?q=Seadra+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Seadra-Card-16" },
+      { num:"120", name:"Staryu",                            series:"Series III",  ungraded:"8.48",   psa10:"153.87",   snkrdunk:"https://snkrdunk.com/en/search?q=Staryu+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Staryu-Card-17" },
+      { num:"122", name:"Mr. Mime",                          series:"Series 1",    ungraded:"16.25",  psa10:"359.68",   snkrdunk:"https://snkrdunk.com/en/search?q=Mr.+Mime+vending+series+japanese",                pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Mr-Mime-Card-122" },
+      { num:"123", name:"Scyther",                           series:"Series III",  ungraded:"22.53",  psa10:"297.15",   snkrdunk:"https://snkrdunk.com/en/search?q=Scyther+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Scyther-Card-8" },
+      { num:"124", name:"Jynx",                              series:"Series 2",    ungraded:"8.29",   psa10:"315.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Jynx+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Jynx-Card-19" },
+      { num:"125", name:"Electabuzz",                        series:"Series 2",    ungraded:"12.98",  psa10:"124.99",   snkrdunk:"https://snkrdunk.com/en/search?q=Electabuzz+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Electabuzz-Card-17" },
+      { num:"126", name:"Magmar",                            series:"Series III",  ungraded:"14.50",  psa10:"144.10",   snkrdunk:"https://snkrdunk.com/en/search?q=Magmar+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Magmar-Card-12" },
+      { num:"127", name:"Pinsir",                            series:"Series 1",    ungraded:"12.14",  psa10:"84.75",    snkrdunk:"https://snkrdunk.com/en/search?q=Pinsir+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Pinsir-Card-127" },
+      { num:"128", name:"Tauros",                            series:"Series III",  ungraded:"14.00",  psa10:"275.58",   snkrdunk:"https://snkrdunk.com/en/search?q=Tauros+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Tauros-Card-34" },
+      { num:"131", name:"Lapras",                            series:"Series 2",    ungraded:"19.99",  psa10:"120.11",   snkrdunk:"https://snkrdunk.com/en/search?q=Lapras+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Lapras-Card-10" },
+      { num:"132", name:"Ditto",                             series:"Series 2",    ungraded:"74.48",  psa10:"710.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Ditto+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Ditto-Card-32" },
+      { num:"133", name:"Eevee",                             series:"Series 1",    ungraded:"23.32",  psa10:"882.97",   snkrdunk:"https://snkrdunk.com/en/search?q=Eevee+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Eevee-Card-133" },
+      { num:"137", name:"Porygon",                           series:"Series 1",    ungraded:"16.00",  psa10:"153.08",   snkrdunk:"https://snkrdunk.com/en/search?q=Porygon+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Porygon-Card-137" },
+      { num:"138", name:"Omanyte",                           series:"Series III",  ungraded:"21.45", psa10:"144.45",   snkrdunk:"https://snkrdunk.com/en/search?q=Omanyte+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Omanyte-Card-18" },
+      { num:"138", name:"Omanyte (Series II)",               series:"Series 2",    ungraded:"34.92", psa10:"463.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Omanyte+Series+II+vending+series+japanese",         pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Omanyte-%28Series-II%29-Card-11" },
+      { num:"139", name:"Omastar (Masaki Promo)",             series:"Masaki Promo",ungraded:"133.20",psa10:"7500.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Omastar+Masaki+Promo+vending+series+japanese",      pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Omastar-%28Masaki-Promo%29-Card-139" },
+      { num:"140", name:"Kabuto",                            series:"Series 2",    ungraded:"81.68", psa10:"1096.75",  snkrdunk:"https://snkrdunk.com/en/search?q=Kabuto+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Kabuto-Card-28" },
+      { num:"142", name:"Aerodactyl",                        series:"Series 2",    ungraded:"37.12", psa10:"244.47",   snkrdunk:"https://snkrdunk.com/en/search?q=Aerodactyl+vending+series+japanese",                pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Aerodactyl-Card-29" },
+      { num:"143", name:"Snorlax",                           series:"Series 1",    ungraded:"206.94",psa10:"5225.00",  snkrdunk:"https://snkrdunk.com/en/search?q=Snorlax+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Snorlax-Card-143" },
+      { num:"144", name:"Articuno",                         series:"Series 2",    ungraded:"37.99", psa10:"400.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Articuno+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Articuno-Card-12" },
+      { num:"145", name:"Zapdos",                            series:"Series 2",    ungraded:"32.57", psa10:"319.40",   snkrdunk:"https://snkrdunk.com/en/search?q=Zapdos+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Zapdos-Card-18" },
+      { num:"146", name:"Moltres",                           series:"Series 2",    ungraded:"28.09", psa10:"427.75",   snkrdunk:"https://snkrdunk.com/en/search?q=Moltres+vending+series+japanese",                 pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Moltres-Card-5" },
+      { num:"150", name:"Mewtwo",                            series:"Unknown",     ungraded:"600.00",psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Mewtwo+vending+series+japanese",                  pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Mewtwo-Card-150" },
+      { num:"150", name:"Mewtwo",                            series:"Series 1",    ungraded:"64.49", psa10:"1645.08",  snkrdunk:"https://snkrdunk.com/en/search?q=Mewtwo+Series+1+vending+series+japanese",         pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Mewtwo-Card-150" },
+      { num:"150", name:"Mewtwo",                            series:"Series III",  ungraded:"59.26", psa10:"2752.50",  snkrdunk:"https://snkrdunk.com/en/search?q=Mewtwo+Series+III+vending+series+japanese",        pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Mewtwo-Card-26" },
+      { num:"237", name:"Snorlax Prism",                     series:"Prism",       ungraded:"365.99",psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Snorlax+Prism+vending+series+japanese",           pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Snorlax-Prism-Card-237" },
+      { num:"269", name:"Gloom vs Snorlax",                  series:"Unknown",     ungraded:"29.99", psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Gloom+vs+Snorlax+vending+series+japanese",       pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Gloom-vs-Snorlax-Card-269" },
+      { num:"MOVIE43",name:"Snorlax & Others Prism",          series:"Prism",       ungraded:"84.50", psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Snorlax+%26+Others+Prism+vending+series+japanese", pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Snorlax-%26-Others-Prism-Card-MOVIE43" },
+      { num:"N/A",  name:"Imakuni's Nasty Plot",             series:"Series III",  ungraded:"57.05", psa10:"152.18",   snkrdunk:"https://snkrdunk.com/en/search?q=Imakuni%27s+Nasty+Plot+vending+series+japanese",   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Imakuni%2527s-Nasty-Plot-Card-44" },
+      { num:"N/A",  name:"Prize Battle",                     series:"Series III",  ungraded:"22.78", psa10:"118.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Prize+Battle+vending+series+japanese",              pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Prize-Battle-Card-37" },
+      { num:"N/A",  name:"Imakuni's PC",                     series:"Series III",  ungraded:"31.88", psa10:"138.80",   snkrdunk:"https://snkrdunk.com/en/search?q=Imakuni%27s+PC+vending+series+japanese",            pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Imakuni%2527s-PC-Card-43" },
+      { num:"N/A",  name:"Lose?",                            series:"Series III",  ungraded:"44.00", psa10:"357.21",   snkrdunk:"https://snkrdunk.com/en/search?q=Lose%3F+vending+series+japanese",                   pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Lose-Card-46" },
+      { num:"N/A",  name:"Master Ball",                      series:"Series 2",    ungraded:"5.89",  psa10:"814.96",   snkrdunk:"https://snkrdunk.com/en/search?q=Master+Ball+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Master-Ball-Card-34" },
+      { num:"N/A",  name:"Max Revive",                       series:"Series 2",    ungraded:"4.73",  psa10:"56.00",    snkrdunk:"https://snkrdunk.com/en/search?q=Max+Revive+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Max-Revive-Card-35" },
+      { num:"N/A",  name:"Moon Stone",                       series:"Series 1",    ungraded:"5.99",  psa10:"102.16",   snkrdunk:"https://snkrdunk.com/en/search?q=Moon+Stone+vending+series+japanese",               pokellector:"https://jp.pokellector.com/Vending-Series-Blue-Expansion/Moon-Stone-Card-N-A" },
+      { num:"N/A",  name:"Pokemon Machine",                  series:"Series III",  ungraded:"14.95", psa10:"938.18",   snkrdunk:"https://snkrdunk.com/en/search?q=Pokemon+Machine+vending+series+japanese",           pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Pokemon-Machine-Card-47" },
+      { num:"N/A",  name:"Pokemon Retransfer",               series:"Series III",  ungraded:"3.86",  psa10:"95.99",    snkrdunk:"https://snkrdunk.com/en/search?q=Pokemon+Retransfer+vending+series+japanese",       pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Pokemon-Retransfer-Card-35" },
+      { num:"N/A",  name:"Pokemon Tower",                    series:"Series III",  ungraded:"6.46",  psa10:"125.40",   snkrdunk:"https://snkrdunk.com/en/search?q=Pokemon+Tower+vending+series+japanese",             pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Pokemon-Tower-Card-49" },
+      { num:"N/A",  name:"Damage from Confusion",            series:"Series III",  ungraded:"47.85", psa10:"290.88",   snkrdunk:"https://snkrdunk.com/en/search?q=Damage+from+Confusion+vending+series+japanese",     pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Damage-from-Confusion-Card-38" },
+      { num:"N/A",  name:"Deck Battle",                      series:"Series III",  ungraded:"28.24", psa10:"97.78",    snkrdunk:"https://snkrdunk.com/en/search?q=Deck+Battle+vending+series+japanese",              pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Deck-Battle-Card-39" },
+      { num:"N/A",  name:"Imakuni's Corner",                  series:"Series III",  ungraded:"50.94", psa10:"149.00",   snkrdunk:"https://snkrdunk.com/en/search?q=Imakuni%27s+Corner+vending+series+japanese",        pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Imakuni%2527s-Corner-Card-45" },
+      { num:"N/A",  name:"Deck Exchange",                   series:"Series III",  ungraded:"42.72", psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Deck+Exchange+vending+series+japanese",             pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Deck-Exchange-Card-41" },
+      { num:"N/A",  name:"Flash",                             series:"Series 2",    ungraded:"",    psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Flash+vending+series+japanese+pokemon",           pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Flash-Card-33" },
+      { num:"N/A",  name:"Guard Spec",                       series:"Series 2",    ungraded:"",    psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Guard+Spec+vending+series+japanese+pokemon",      pokellector:"https://jp.pokellector.com/Vending-Series-2-Red-Expansion/Guard-Spec-Card-36" },
+      { num:"N/A",  name:"Bill's PC",                        series:"Series III",  ungraded:"",    psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=Bill%27s+PC+vending+series+japanese",             pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/Bills-PC-Card-48" },
+      { num:"N/A",  name:"3 vs 3 Dugtrio Team Battle",       series:"Series III",  ungraded:"",    psa10:"",         snkrdunk:"https://snkrdunk.com/en/search?q=3+vs+3+Dugtrio+Team+Battle+vending+series+japanese", pokellector:"https://jp.pokellector.com/Vending-Series-3-Green-Expansion/3-vs-3-Dugtrio-Team-Battle-Card-40" },
     ];
+
+    // ── HAVE/WANT LOCALSTORAGE ─────────────────────────────────────────────
+    const HW_KEY = 'pokemon-vending-hw';
+
+    function loadHW() {
+      try { return JSON.parse(localStorage.getItem(HW_KEY) || '{}'); }
+      catch { return {}; }
+    }
+
+    function saveHW(map) {
+      localStorage.setItem(HW_KEY, JSON.stringify(map));
+    }
 
     // ── HELPERS ────────────────────────────────────────────────────────────
     const SERIES_BADGE_CLASS = {
-      'Series 1':       'badge-Series-1',
-      'Series 2':       'badge-Series-2',
-      'Series III':     'badge-Series-III',
-      'Masaki Promo':   'badge-Masaki-Promo',
-      'Masaki':         'badge-Masaki',
-      'Glossy':         'badge-Glossy',
-      'Prism':          'badge-Prism',
-      'Unknown':        'badge-Unknown',
-      'Promo':          'badge-Promo',
+      'Series 1':     'badge-Series-1',
+      'Series 2':     'badge-Series-2',
+      'Series III':   'badge-Series-III',
+      'Masaki Promo': 'badge-Masaki-Promo',
+      'Masaki':       'badge-Masaki',
+      'Glossy':       'badge-Glossy',
+      'Prism':        'badge-Prism',
+      'Unknown':      'badge-Unknown',
+      'Promo':        'badge-Promo',
     };
 
     function badgeClass(series) {
@@ -696,53 +776,128 @@
       return 'Promo';
     }
 
+    // Series accent color for SVG bar
+    function seriesAccent(series) {
+      if (series === 'Series 1')     return '#3b82f6';
+      if (series === 'Series 2')     return '#ef4444';
+      if (series === 'Series III')   return '#22c55e';
+      if (series === 'Masaki Promo' || series === 'Masaki') return '#f59e0b';
+      if (series === 'Glossy')       return '#a855f7';
+      if (series === 'Prism')        return 'url(#prismGrad)';
+      return '#6b7280';
+    }
+
+    // Build SVG for a card
+    function cardSVG(card) {
+      const accent = seriesAccent(card.series);
+      const numDisplay = card.num === 'N/A' ? 'N/A' : '#' + card.num;
+      const isPrism = card.series === 'Prism';
+
+      const defs = isPrism ? `<defs>
+        <linearGradient id="prismGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#f77062"/>
+          <stop offset="25%"  stop-color="#fe5196"/>
+          <stop offset="50%"  stop-color="#a855f7"/>
+          <stop offset="75%"  stop-color="#457b9d"/>
+          <stop offset="100%" stop-color="#22c55e"/>
+        </linearGradient>
+      </defs>` : '';
+
+      const barFill = isPrism ? 'url(#prismGrad)' : accent;
+      const accentStop = isPrism ? 'url(#prismGrad)' : accent;
+
+      // Escape HTML entities for text content
+      const safeName = card.name
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      return `<svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" style="border-radius:8px;">
+  ${defs}
+  <!-- Background -->
+  <rect width="320" height="220" fill="#1a1a2e" rx="0"/>
+
+  <!-- Subtle grid pattern -->
+  <rect width="320" height="220" fill="url(#gridPat)" opacity="0.3"/>
+  <defs>
+    <pattern id="gridPat" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#ffffff" stroke-width="0.3" opacity="0.15"/>
+    </pattern>
+  </defs>
+
+  <!-- Card number — top left -->
+  <rect x="0" y="0" width="72" height="32" fill="${accent}" opacity="0.9" rx="0"/>
+  <text x="36" y="22" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700"
+    fill="#fff" text-anchor="middle" letter-spacing="0.5">${numDisplay}</text>
+
+  <!-- Series badge — top right -->
+  <rect x="248" y="0" width="72" height="32" fill="${accent}" opacity="0.7" rx="0"/>
+  <text x="284" y="22" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700"
+    fill="#fff" text-anchor="middle" letter-spacing="0.5" opacity="0.9">${badgeLabel(card.series)}</text>
+
+  <!-- Pokemon name — centered -->
+  <text x="160" y="108" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700"
+    fill="#f1f5f9" text-anchor="middle" dominant-baseline="middle"
+    style="text-shadow: 0 2px 8px rgba(0,0,0,0.6);">${safeName}</text>
+
+  <!-- Subtle divider line -->
+  <line x1="60" y1="148" x2="260" y2="148" stroke="${accent}" stroke-width="1" opacity="0.4"/>
+
+  <!-- Bottom accent bar -->
+  <rect x="0" y="208" width="320" height="12" fill="${barFill}" rx="0"/>
+</svg>`;
+    }
+
     // ── STATS ─────────────────────────────────────────────────────────────
     function computeStats() {
       const ungradedVals = CARD_DATA.filter(c => c.ungraded).map(c => parseFloat(c.ungraded)).filter(v => !isNaN(v));
       const psa10Vals = CARD_DATA.filter(c => c.psa10).map(c => parseFloat(c.psa10)).filter(v => !isNaN(v));
-      const uniqueNames = new Set(CARD_DATA.map(c => c.name));
+      const hw = loadHW();
+      const haveCount = Object.values(hw).filter(Boolean).length;
+      const wantCount = CARD_DATA.length - haveCount - Object.values(hw).filter(v => v === false).length + Object.values(hw).filter(v => v === false).length;
+      // simpler: want = cards not explicitly marked have
+      const wantCount2 = CARD_DATA.filter(c => {
+        const state = hw[c.name];
+        return state !== true;
+      }).length;
 
       const minU = Math.min(...ungradedVals);
       const maxU = Math.max(...ungradedVals);
       const maxPsa = Math.max(...psa10Vals);
 
       document.getElementById('stat-total').textContent = CARD_DATA.length;
-      document.getElementById('stat-series').textContent = uniqueNames.size;
+      document.getElementById('stat-have').textContent = haveCount;
+      document.getElementById('stat-want').textContent = wantCount2;
       document.getElementById('stat-range').textContent = fmt(minU) + ' – ' + fmt(maxU);
       document.getElementById('stat-psa10').textContent = fmt(maxPsa);
     }
 
     // ── CARD RENDERER ─────────────────────────────────────────────────────
-    function renderCard(card) {
+    function renderCard(card, hwState) {
       const dsAttr = dataSeriesAttr(card.series);
       const bClass = badgeClass(card.series);
       const bLabel = badgeLabel(card.series);
       const numDisplay = card.num === 'N/A' ? 'N/A' : '#' + card.num;
+      const have = hwState === true;
+      const want = hwState === false;
+      const cardHaveClass = have ? 'card-have' : '';
 
-      // Pokellector URL for image — use a reliable proxy-free path
-      // Pokellector image format: https://jp.pokellector.com/images/VS/...
-      // We'll try to construct the image URL from the pokellector link
-      let imgSrc = '';
-      try {
-        const url = new URL(card.pokellector);
-        // Extract card name slug and card number from the pokellector path
-        // e.g. /Vending-Series-Blue-Expansion/Bulbasaur-Card-1
-        const parts = url.pathname.split('/');
-        const filename = parts[parts.length - 1]; // e.g. "Bulbasaur-Card-1"
-        // Pokellector image path pattern varies; use empty src and handle error
-        imgSrc = '';
-      } catch (e) { imgSrc = ''; }
+      const hwBtnText = have ? 'Have' : 'Want';
+      const hwBtnLabel = have ? 'Have' : 'Want +';
 
       return `
-        <article class="card" data-series="${dsAttr}" data-name="${card.name.toLowerCase()}" data-category="${filterCategory(card.series)}">
+        <article class="card ${cardHaveClass}" data-series="${dsAttr}" data-name="${card.name.toLowerCase()}" data-category="${filterCategory(card.series)}" data-cardname="${card.name}">
           <div class="card-badge ${bClass}">${bLabel}</div>
-          <div class="card-img-wrap">
-            <img class="card-img" src="${card.pokellector}" alt="${card.name}"
-              onerror="this.classList.add('error'); this.nextElementSibling.style.display='flex';" />
-            <div class="card-img-placeholder" style="display:none;">${card.name.charAt(0)}</div>
+          <div class="card-svg-wrap">${cardSVG(card)}</div>
+          <div class="card-bottom">
+            <div>
+              <div class="card-num">${numDisplay}</div>
+              <div class="card-name">${card.name}</div>
+            </div>
+            <button class="hw-btn ${have ? 'hw-btn-have' : 'hw-btn-want'}" data-cardname="${card.name}">
+              ${have ? 'Have' : 'Want +'}
+            </button>
           </div>
-          <div class="card-num">${numDisplay}</div>
-          <div class="card-name">${card.name}</div>
           <div class="card-prices">
             <div class="price-row">
               <span class="price-label">Ungraded</span>
@@ -763,17 +918,23 @@
 
     // ── FILTER STATE ──────────────────────────────────────────────────────
     let activeFilter = 'all';
+    let activeHWFilter = 'all';
     let searchQuery = '';
 
     function applyFilters() {
       const grid = document.getElementById('card-grid');
       const noResults = document.getElementById('no-results');
       const q = searchQuery.trim().toLowerCase();
+      const hw = loadHW();
 
       const filtered = CARD_DATA.filter(card => {
         const catOk = activeFilter === 'all' || filterCategory(card.series) === activeFilter;
         const nameOk = !q || card.name.toLowerCase().includes(q);
-        return catOk && nameOk;
+        const cardState = hw[card.name];
+        let hwOk = true;
+        if (activeHWFilter === 'have') hwOk = cardState === true;
+        else if (activeHWFilter === 'want') hwOk = cardState !== true;
+        return catOk && nameOk && hwOk;
       });
 
       if (filtered.length === 0) {
@@ -781,16 +942,47 @@
         noResults.classList.add('visible');
       } else {
         noResults.classList.remove('visible');
-        grid.innerHTML = filtered.map(renderCard).join('');
+        grid.innerHTML = filtered.map(card => renderCard(card, hw[card.name])).join('');
       }
     }
 
     // ── TAB HANDLING ──────────────────────────────────────────────────────
     document.getElementById('filter-tabs').addEventListener('click', e => {
-      if (!e.target.classList.contains('filter-tab')) return;
-      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      if (!e.target.classList.contains('filter-tab') || e.target.classList.contains('hw-filter-tab')) return;
+      document.querySelectorAll('#filter-tabs .filter-tab').forEach(t => t.classList.remove('active'));
       e.target.classList.add('active');
       activeFilter = e.target.dataset.filter;
+      applyFilters();
+    });
+
+    // ── HW FILTER HANDLING ────────────────────────────────────────────────
+    document.querySelectorAll('.hw-filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.hw-filter-tab').forEach(t => {
+          t.classList.remove('active', 'active-have', 'active-want');
+        });
+        tab.classList.add('active');
+        if (tab.dataset.hwfilter === 'have') tab.classList.add('active-have');
+        if (tab.dataset.hwfilter === 'want') tab.classList.add('active-want');
+        activeHWFilter = tab.dataset.hwfilter;
+        applyFilters();
+      });
+    });
+
+    // ── CARD CLICK DELEGATION (Have/Want toggles) ──────────────────────────
+    document.getElementById('card-grid').addEventListener('click', e => {
+      const btn = e.target.closest('.hw-btn');
+      if (!btn) return;
+      const cardName = btn.dataset.cardname;
+      const hw = loadHW();
+      // Toggle: if have → remove (back to want), else → set have
+      if (hw[cardName] === true) {
+        delete hw[cardName];
+      } else {
+        hw[cardName] = true;
+      }
+      saveHW(hw);
+      computeStats();
       applyFilters();
     });
 
